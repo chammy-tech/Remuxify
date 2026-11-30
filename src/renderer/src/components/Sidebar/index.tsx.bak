@@ -1,0 +1,148 @@
+// Sidebar component displaying recent files
+
+import React from 'react'
+import { useApp } from '../../context/AppContext'
+import { useTheme } from '../../context/ThemeContext'
+import type { RecentFile } from '../../../../shared/types/video.types'
+
+const Sidebar: React.FC = () => {
+  const { recentFiles, loadRecentFile } = useApp()
+  const { isDark } = useTheme()
+
+  const handleRecentFileClick = (file: RecentFile) => {
+    loadRecentFile(file.path)
+  }
+
+  const formatTimestamp = (timestamp: number): string => {
+    const date = new Date(timestamp)
+    const now = new Date()
+    const diffMs = now.getTime() - date.getTime()
+    const diffMins = Math.floor(diffMs / 60000)
+    const diffHours = Math.floor(diffMs / 3600000)
+    const diffDays = Math.floor(diffMs / 86400000)
+
+    if (diffMins < 60) return `${diffMins}m ago`
+    if (diffHours < 24) return `${diffHours}h ago`
+    if (diffDays < 7) return `${diffDays}d ago`
+    return date.toLocaleDateString()
+  }
+
+  return (
+    <aside
+      style={{
+        width: '220px',
+        height: '100vh',
+        backgroundColor: isDark ? '#1e2128' : '#f9fafb',
+        borderRight: `1px solid ${isDark ? '#2b303b' : '#e5e7eb'}`,
+        padding: '20px 16px',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '12px'
+      }}
+    >
+      <h3
+        style={{
+          margin: 0,
+          fontSize: '14px',
+          fontWeight: 600,
+          color: isDark ? '#9ca3af' : '#6b7280',
+          textTransform: 'uppercase',
+          letterSpacing: '0.05em'
+        }}
+      >
+        Recent Files
+      </h3>
+
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '8px',
+          overflowY: 'auto',
+          flex: 1
+        }}
+      >
+        {recentFiles.length === 0 ? (
+          <p
+            style={{
+              fontSize: '13px',
+              color: isDark ? '#6b7280' : '#9ca3af',
+              textAlign: 'center',
+              marginTop: '24px'
+            }}
+          >
+            No recent files yet
+          </p>
+        ) : (
+          recentFiles.map((file, index) => (
+            <button
+              key={`${file.path}-${index}`}
+              onClick={() => handleRecentFileClick(file)}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '10px',
+                padding: '10px',
+                backgroundColor: isDark ? '#16181d' : '#ffffff',
+                border: `1px solid ${isDark ? '#2b303b' : '#e5e7eb'}`,
+                borderRadius: '6px',
+                cursor: 'pointer',
+                transition: 'all 0.2s ease',
+                textAlign: 'left'
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.backgroundColor = isDark ? '#252932' : '#f3f4f6'
+                e.currentTarget.style.borderColor = isDark ? '#3b82f6' : '#3b82f6'
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.backgroundColor = isDark ? '#16181d' : '#ffffff'
+                e.currentTarget.style.borderColor = isDark ? '#2b303b' : '#e5e7eb'
+              }}
+            >
+              <svg
+                width="20"
+                height="20"
+                fill="none"
+                stroke={isDark ? '#9ca3af' : '#6b7280'}
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                viewBox="0 0 24 24"
+              >
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <path d="m10 11 2 2 4-4" />
+              </svg>
+
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div
+                  style={{
+                    fontSize: '13px',
+                    fontWeight: 500,
+                    color: isDark ? '#e5e7eb' : '#111827',
+                    whiteSpace: 'nowrap',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis'
+                  }}
+                >
+                  {file.name}
+                </div>
+                <div
+                  style={{
+                    fontSize: '11px',
+                    color: isDark ? '#6b7280' : '#9ca3af',
+                    marginTop: '2px'
+                  }}
+                >
+                  {formatTimestamp(file.timestamp)}
+                </div>
+              </div>
+            </button>
+          ))
+        )}
+      </div>
+    </aside>
+  )
+}
+
+export default Sidebar
